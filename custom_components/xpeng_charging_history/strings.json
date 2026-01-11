@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add XPeng Vehicle",
+        "description": "Configure a vehicle to track charging history via MQTT.",
+        "data": {
+          "vehicle_name": "Vehicle Name",
+          "mqtt_topic": "MQTT Topic",
+          "currency": "Currency Symbol"
+        },
+        "data_description": {
+          "vehicle_name": "A friendly name for this vehicle (e.g., 'G6')",
+          "mqtt_topic": "The MQTT topic where charging events are published (e.g., 'vehicles/g6/charging')",
+          "currency": "Currency symbol for cost display (e.g., '$', '€', '£')"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Vehicle",
+        "data": {
+          "vehicle_name": "Vehicle Name",
+          "mqtt_topic": "MQTT Topic",
+          "currency": "Currency Symbol"
+        }
+      }
+    },
+    "error": {
+      "invalid_vehicle_name": "Please enter a valid vehicle name",
+      "invalid_mqtt_topic": "Please enter a valid MQTT topic"
+    },
+    "abort": {
+      "already_configured": "This MQTT topic is already configured",
+      "reconfigure_successful": "Reconfiguration successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "currency": "Currency Symbol"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "charging_status": {
+        "name": "Charging Status"
+      },
+      "current_session_energy": {
+        "name": "Session Energy"
+      },
+      "current_session_duration": {
+        "name": "Session Duration"
+      },
+      "current_session_power": {
+        "name": "Charging Power"
+      },
+      "current_session_soc": {
+        "name": "Current SOC"
+      },
+      "current_session_soc_gained": {
+        "name": "SOC Gained"
+      },
+      "current_session_cost": {
+        "name": "Session Cost"
+      },
+      "charging_type": {
+        "name": "Charging Type"
+      },
+      "last_charge_time": {
+        "name": "Last Charge Time"
+      },
+      "session_location": {
+        "name": "Charging Location"
+      },
+      "total_energy_charged": {
+        "name": "Total Energy Charged"
+      },
+      "total_charging_cost": {
+        "name": "Total Charging Cost"
+      },
+      "total_charge_sessions": {
+        "name": "Total Charge Sessions"
+      },
+      "average_session_energy": {
+        "name": "Average Session Energy"
+      },
+      "average_session_cost": {
+        "name": "Average Session Cost"
+      },
+      "charging_history_count": {
+        "name": "Stored Sessions"
+      }
+    }
+  }
+}

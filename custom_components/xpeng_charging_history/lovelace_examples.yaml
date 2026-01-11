@@ -1,0 +1,223 @@
+# XPeng Charging History - Lovelace Card Examples
+# Copy these to your dashboard configuration
+# Replace "g6" with your vehicle name (lowercase, as shown in entity IDs)
+
+# ============================================
+# OPTION 1: Current Session Card (Entities)
+# ============================================
+type: entities
+title: XPeng G6 - Current Charging
+show_header_toggle: false
+entities:
+  - entity: sensor.g6_charging_status
+    name: Status
+  - entity: sensor.g6_session_energy
+    name: Energy Added
+  - entity: sensor.g6_session_duration
+    name: Duration
+  - entity: sensor.g6_charging_power
+    name: Power
+  - entity: sensor.g6_current_soc
+    name: Battery
+  - entity: sensor.g6_soc_gained
+    name: SOC Gained
+  - entity: sensor.g6_charging_type
+    name: Type
+  - entity: sensor.g6_session_cost
+    name: Cost
+
+---
+# ============================================
+# OPTION 2: Statistics Card
+# ============================================
+type: entities
+title: XPeng G6 - Charging Statistics
+show_header_toggle: false
+entities:
+  - entity: sensor.g6_total_energy_charged
+    name: Total Energy
+  - entity: sensor.g6_total_charging_cost
+    name: Total Cost
+  - entity: sensor.g6_total_charge_sessions
+    name: Total Sessions
+  - entity: sensor.g6_average_session_energy
+    name: Avg Energy/Session
+  - entity: sensor.g6_average_session_cost
+    name: Avg Cost/Session
+  - entity: sensor.g6_last_charge_time
+    name: Last Charged
+
+---
+# ============================================
+# OPTION 3: Glance Card (Compact Overview)
+# ============================================
+type: glance
+title: XPeng G6 Charging
+columns: 4
+entities:
+  - entity: sensor.g6_charging_status
+    name: Status
+  - entity: sensor.g6_current_soc
+    name: SOC
+  - entity: sensor.g6_session_energy
+    name: Energy
+  - entity: sensor.g6_charging_power
+    name: Power
+
+---
+# ============================================
+# OPTION 4: Gauge Card for SOC
+# ============================================
+type: gauge
+entity: sensor.g6_current_soc
+name: Battery Level
+min: 0
+max: 100
+severity:
+  green: 60
+  yellow: 30
+  red: 0
+needle: true
+
+---
+# ============================================
+# OPTION 5: Conditional Card (Show only when charging)
+# ============================================
+type: conditional
+conditions:
+  - condition: state
+    entity: sensor.g6_charging_status
+    state: "Charging"
+card:
+  type: vertical-stack
+  cards:
+    - type: markdown
+      content: "## Charging in Progress"
+    - type: entities
+      entities:
+        - entity: sensor.g6_session_energy
+        - entity: sensor.g6_charging_power
+        - entity: sensor.g6_current_soc
+        - entity: sensor.g6_soc_gained
+        - entity: sensor.g6_session_duration
+
+---
+# ============================================
+# OPTION 6: Horizontal Stack with Stats
+# ============================================
+type: horizontal-stack
+cards:
+  - type: statistic
+    entity: sensor.g6_total_energy_charged
+    period:
+      calendar:
+        period: month
+    stat_type: change
+    name: This Month
+  - type: statistic
+    entity: sensor.g6_total_charge_sessions
+    period:
+      calendar:
+        period: month
+    stat_type: change
+    name: Sessions
+
+---
+# ============================================
+# OPTION 7: Full Dashboard View
+# ============================================
+type: vertical-stack
+cards:
+  # Header with status
+  - type: markdown
+    content: |
+      # XPeng G6 Charging
+      **Status:** {{ states('sensor.g6_charging_status') }}
+      {% if is_state('sensor.g6_charging_status', 'Charging') %}
+      **Power:** {{ states('sensor.g6_charging_power') }} kW
+      {% endif %}
+
+  # Current/Last Session
+  - type: horizontal-stack
+    cards:
+      - type: gauge
+        entity: sensor.g6_current_soc
+        name: Battery
+        min: 0
+        max: 100
+        severity:
+          green: 60
+          yellow: 30
+          red: 0
+      - type: entity
+        entity: sensor.g6_session_energy
+        name: Session Energy
+        icon: mdi:lightning-bolt
+      - type: entity
+        entity: sensor.g6_session_cost
+        name: Session Cost
+        icon: mdi:cash
+
+  # Statistics
+  - type: entities
+    title: Lifetime Statistics
+    entities:
+      - entity: sensor.g6_total_energy_charged
+        name: Total Energy Charged
+      - entity: sensor.g6_total_charging_cost
+        name: Total Cost
+      - entity: sensor.g6_total_charge_sessions
+        name: Total Sessions
+      - entity: sensor.g6_average_session_energy
+        name: Avg Energy per Session
+      - entity: sensor.g6_last_charge_time
+        name: Last Charge
+
+---
+# ============================================
+# OPTION 8: History Graph
+# ============================================
+type: history-graph
+title: Charging History
+hours_to_show: 168
+entities:
+  - entity: sensor.g6_charging_power
+    name: Power
+  - entity: sensor.g6_current_soc
+    name: SOC
+
+---
+# ============================================
+# OPTION 9: ApexCharts Card (requires HACS apexcharts-card)
+# ============================================
+type: custom:apexcharts-card
+header:
+  show: true
+  title: Charging Sessions
+graph_span: 30d
+span:
+  end: day
+series:
+  - entity: sensor.g6_total_energy_charged
+    type: column
+    group_by:
+      func: diff
+      duration: 1d
+    name: Daily kWh
+
+---
+# ============================================
+# OPTION 10: Button to Update Last Session Cost
+# ============================================
+type: entities
+title: Update Session
+entities:
+  - type: button
+    name: Set Cost for Last Session
+    tap_action:
+      action: call-service
+      service: xpeng_charging_history.update_session
+      service_data:
+        session_id: "{{ state_attr('sensor.g6_charging_status', 'session_id') }}"
+        charging_cost: 5.00
+        location_name: "Home"
